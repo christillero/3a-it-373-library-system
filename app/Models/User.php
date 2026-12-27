@@ -36,4 +36,9 @@ class User extends Authenticatable
     {
         return $this->role === 'admin';
     }
+
+    public function loans()
+    {
+        return $this->hasMany(Loan::class);
+    }
 }

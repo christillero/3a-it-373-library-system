@@ -14,6 +14,12 @@
         </ul>
         <ul>
             <li><a href="{{ route('books.index') }}">Books</a></li>
+            @auth
+                <li><a href="{{ route('loans.index') }}">Loans</a></li>
+                @if (auth()->user()->isAdmin())
+                    <li><a href="{{ route('dashboard') }}">Dashboard</a></li>
+                @endif
+            @endauth
         </ul>
         @auth
             <span>Signed in as {{ auth()->user()->name }}</span>
@@ -30,6 +36,9 @@
     <main class="container">
         @if (session('success'))
             <article role="alert" class="alert-success">{{ session('success') }}</article>
+        @endif
+        @if (session('error'))
+            <article role="alert" class="alert-error">{{ session('error') }}</article>
         @endif
         @yield('content')
     </main>

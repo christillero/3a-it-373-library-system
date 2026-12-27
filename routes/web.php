@@ -3,6 +3,8 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BookController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\LoanController;
+use App\Http\Controllers\DashboardController;
 
 Route::get('/register', [AuthController::class, 'showRegister'])
     ->name('register');
@@ -23,10 +25,21 @@ Route::get('/', function () {
 Route::middleware('auth')->group(function () {
     Route::resource('books', BookController::class)
         ->except(['destroy']);
+
+    // Borrow / return books
+    Route::get('/loans', [LoanController::class, 'index'])
+        ->name('loans.index');
+    Route::post('/books/{book}/borrow', [LoanController::class, 'store'])
+        ->name('loans.store');
+    Route::post('/loans/{loan}/return', [LoanController::class, 'returnBook'])
+        ->name('loans.return');
     // any other route that changes data goes in here too
 });
 
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::delete('/books/{book}', [BookController::class, 'destroy'])
         ->name('books.destroy');
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])
+        ->name('dashboard');
 });

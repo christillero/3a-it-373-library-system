@@ -11,16 +11,45 @@ class BookController extends Controller
 {
     public function index(Request $request)
     {
-        $books = Book::with('category')
+        // allowed sort options: key => [column, direction]
+        $sorts = [
+            'title_asc'  => ['title', 'asc'],
+            'title_desc' => ['title', 'desc'],
+            'author_asc' => ['author', 'asc'],
+            'year_desc'  => ['year', 'desc'],
+            'year_asc'   => ['year', 'asc'],
+            'newest'     => ['created_at', 'desc'],
+        ];
+        $sort = (string) $request->query('sort', 'title_asc');
+        if (! isset($sorts[$sort])) {
+            $sort = 'title_asc';
+        }
+        [$column, $direction] = $sorts[$sort];
+
+        $books = Book::with(['category', 'activeLoan'])
             ->when($request->search, function ($query, $search) {
-                $query->where('title', 'like', "%{$search}%")
-                    ->orWhere('author', 'like', "%{$search}%");
+                // grouped so the OR does not break the other filters
+                $query->where(function ($q) use ($search) {
+                    $q->where('title', 'like', "%{$search}%")
+                        ->orWhere('author', 'like', "%{$search}%");
+                });
             })
-            ->orderBy('title')
+            ->when($request->integer('category'), function ($query, $categoryId) {
+                $query->where('category_id', $categoryId);
+            })
+            ->when($request->query('availability') === 'available', function ($query) {
+                $query->whereDoesntHave('activeLoan');
+            })
+            ->when($request->query('availability') === 'borrowed', function ($query) {
+                $query->whereHas('activeLoan');
+            })
+            ->orderBy($column, $direction)
             ->paginate(10)
             ->withQueryString();
 
-        return view('books.index', compact('books'));
+        $categories = Category::orderBy('name')->get();
+
+        return view('books.index', compact('books', 'categories', 'sort'));
     }
 
 

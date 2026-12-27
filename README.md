@@ -56,3 +56,15 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+
+## Added features (IT 373)
+
+1. **Borrow and return books** - staff and admins can borrow an available book (14-day loan) and return it. `/loans` lists the user's loans (admins see all loans). Books show Available / Borrowed / Overdue.
+2. **Filter and sort the book list** - filter by category and availability, combined with the existing search, and sort by title, author, year or recently added.
+3. **Admin dashboard** - `/dashboard` (admin only) shows totals, overdue loans, books per category and the most borrowed books.
+
+Also fixed: the first `Route::resource('books', ...)` in `routes/web.php` was outside the `auth` group, so create/edit/delete were reachable without logging in.
+
+Setup after pulling: `php artisan migrate:fresh --seed`
+Test accounts: `admin@example.com` / `staff@example.com` (password from `UserFactory`, normally `password`).
